@@ -1,0 +1,67 @@
+; Copyright (c) OpenDevicePartnership and Contributors. All rights reserved.
+;
+; ODPH0001 is an unassigned example hardware ID, not a public allocation.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=System
+ClassGuid={4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider=%ProviderName%
+DriverVer=10/08/2026,1.0.0.0
+CatalogFile=acpihidtemperaturesensor.cat
+PnpLockdown=1
+
+[DestinationDirs]
+UMDriverCopy=13
+
+[SourceDisksNames]
+1=%MediaDescription%
+
+[SourceDisksFiles]
+acpihidtemperaturesensor.dll=1
+
+[ControlFlags]
+ExcludeFromSelect=*
+
+[Manufacturer]
+%ManufacturerName%=Standard,NT$ARCH$.10.0...22000
+
+[Standard.NT$ARCH$.10.0...22000]
+%DeviceDesc%=Sensor_Install,ACPI\ODPH0001 ; TODO - this hardware ID is provisional, and we'll need to get a real one assigned for this purpose
+
+[Sensor_Install.NT]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT
+CopyFiles=UMDriverCopy
+
+[Sensor_Install.NT.HW]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.HW
+AddReg=Sensor_Security
+
+[Sensor_Install.NT.Services]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.Services
+
+[Sensor_Install.NT.Wdf]
+UmdfService=acpihidtemperaturesensor,Sensor_Service
+UmdfServiceOrder=acpihidtemperaturesensor
+UmdfKernelModeClientPolicy=AllowKernelModeClients
+UmdfFileObjectPolicy=AllowNullAndUnknownFileObjects
+
+[Sensor_Service]
+UmdfLibraryVersion=$UMDFVERSION$
+ServiceBinary="%13%\acpihidtemperaturesensor.dll"
+
+[UMDriverCopy]
+acpihidtemperaturesensor.dll
+
+[Sensor_Security]
+HKR,,DeviceCharacteristics,0x10001,0x0100
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)"
+
+[Strings]
+ProviderName="OpenDevicePartnership"
+ManufacturerName="OpenDevicePartnership"
+MediaDescription="ACPI HID temperature sensor driver installation media"
+DeviceDesc="ACPI HID Temperature Sensor Proxy"

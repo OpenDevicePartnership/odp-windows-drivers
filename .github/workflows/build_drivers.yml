@@ -37,9 +37,14 @@ jobs:
         id: discover
         shell: pwsh
         run: |
-          $projects = Get-ChildItem -Path drivers -Recurse -Filter *.vcxproj | Sort-Object FullName
+          $projects = Get-ChildItem -Path drivers -Recurse -Filter *.vcxproj |
+            Where-Object {
+              [xml]$definition = Get-Content -LiteralPath $_.FullName -Raw
+              $definition.Project.PropertyGroup.ConfigurationType -notcontains 'StaticLibrary'
+            } |
+            Sort-Object FullName
           if (-not $projects) {
-            throw "No .vcxproj files were found under drivers/."
+            throw "No driver .vcxproj files were found under drivers/."
           }
 
           $entries = foreach ($project in $projects) {
@@ -102,9 +107,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $releaseDir = '${{ matrix.driver.directory }}/${{ matrix.platform }}/Release'
-          $files = Get-ChildItem -Path $releaseDir -Recurse -File -Include *.sys, *.inf, *.cat
+          $files = Get-ChildItem -Path $releaseDir -Recurse -File -Include *.sys, *.inf, *.cat, *.dll
           if (-not $files) {
-            throw "No driver output (.sys/.inf/.cat) found under '$releaseDir'."
+            throw "No driver output (.sys/.inf/.cat/.dll) found under '$releaseDir'."
           }
           $zip = Join-Path $env:RUNNER_TEMP 'driver-${{ matrix.driver.name }}-${{ matrix.platform }}-Release.zip'
           Compress-Archive -Path $files.FullName -DestinationPath $zip -Force
