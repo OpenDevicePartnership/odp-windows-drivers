@@ -8,8 +8,21 @@
 # Output folders
 drivers/qemu/QemuI2C/arm64
 drivers/qemu/pl061gpio/arm64
+drivers/hid/acpihidtemperaturesensor/ARM64/
+drivers/hid/acpihidtemperaturesensor/x64/
 drivers/hid/HIDTime/arm64
+drivers/hid/HIDTime/x64
+drivers/hid/hidthermal/arm64
+drivers/hid/hidthermal/x64
+drivers/hid/hidfan/ARM64/
+drivers/hid/hidfan/x64/
+drivers/hid/hidtemperaturesensor/ARM64/
+drivers/hid/hidtemperaturesensor/x64/
+drivers/hid/thermal_common/ARM64/
+drivers/hid/thermal_common/x64/
 drivers/acpi/ectest/arm64
+tools/hidthermalctl/ARM64/
+tools/hidthermalctl/x64/
 
 # NuGet restore (project.assets.json, generated props/targets)
 **/obj/

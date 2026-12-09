@@ -1,0 +1,75 @@
+;/*++
+;
+; Copyright (c) OpenDevicePartnership and Contributors. All rights reserved.
+;
+; Module Name:
+;
+;     hidfan.inx
+;
+; Abstract:
+;
+;     INF file for the HID fan client driver.
+;
+;--*/
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=System
+ClassGuid={4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider=%ProviderName%
+DriverVer=10/08/2026,1.0.0.0
+CatalogFile=hidfan.cat
+PnpLockdown=1
+
+[DestinationDirs]
+UMDriverCopy=13
+
+[SourceDisksNames]
+1=%MediaDescription%
+
+[SourceDisksFiles]
+hidfan.dll=1
+
+[ControlFlags]
+ExcludeFromSelect=*
+
+[Manufacturer]
+%ManufacturerName%=Standard,NT$ARCH$.10.0...22000
+
+[Standard.NT$ARCH$.10.0...22000]
+%HidFan.DeviceDesc%=HidFan_Install,HID_DEVICE_UP:FFED_U:0002 ; TODO - this hardware ID is provisional and will need to change when we get a HUTTR doc accepted
+
+[HidFan_Install.NT]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT
+CopyFiles=UMDriverCopy
+
+[HidFan_Install.NT.HW]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.HW
+AddReg=HidFan_Security
+
+[HidFan_Install.NT.Services]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.Services
+
+[HidFan_Install.NT.Wdf]
+UmdfService=hidfan,HidFan_Service
+UmdfServiceOrder=hidfan
+
+[HidFan_Service]
+UmdfLibraryVersion=$UMDFVERSION$
+ServiceBinary="%13%\hidfan.dll"
+
+[UMDriverCopy]
+hidfan.dll
+
+[HidFan_Security]
+HKR,,DeviceCharacteristics,0x10001,0x0100
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)"
+
+[Strings]
+ProviderName="OpenDevicePartnership"
+ManufacturerName="OpenDevicePartnership"
+MediaDescription="HID fan driver installation media"
+HidFan.DeviceDesc="HID Fan Driver"

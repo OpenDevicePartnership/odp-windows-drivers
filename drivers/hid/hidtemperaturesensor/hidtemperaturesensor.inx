@@ -1,0 +1,65 @@
+; Copyright (c) OpenDevicePartnership and Contributors. All rights reserved.
+;
+; INF file for the HID temperature sensor client driver.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=System
+ClassGuid={4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider=%ProviderName%
+DriverVer=10/08/2026,1.0.0.0
+CatalogFile=hidtemperaturesensor.cat
+PnpLockdown=1
+
+[DestinationDirs]
+UMDriverCopy=13
+
+[SourceDisksNames]
+1=%MediaDescription%
+
+[SourceDisksFiles]
+hidtemperaturesensor.dll=1
+
+[ControlFlags]
+ExcludeFromSelect=*
+
+[Manufacturer]
+%ManufacturerName%=Standard,NT$ARCH$.10.0...22000
+
+[Standard.NT$ARCH$.10.0...22000]
+%HidTemperatureSensor.DeviceDesc%=HidTemperatureSensor_Install,HID_DEVICE_UP:FFED_U:0001 ; TODO - this hardware ID is provisional and will need to change when we get a HUTTR doc accepted
+
+[HidTemperatureSensor_Install.NT]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT
+CopyFiles=UMDriverCopy
+
+[HidTemperatureSensor_Install.NT.HW]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.HW
+AddReg=HidTemperatureSensor_Security
+
+[HidTemperatureSensor_Install.NT.Services]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.Services
+
+[HidTemperatureSensor_Install.NT.Wdf]
+UmdfService=hidtemperaturesensor,HidTemperatureSensor_Service
+UmdfServiceOrder=hidtemperaturesensor
+
+[HidTemperatureSensor_Service]
+UmdfLibraryVersion=$UMDFVERSION$
+ServiceBinary="%13%\hidtemperaturesensor.dll"
+
+[UMDriverCopy]
+hidtemperaturesensor.dll
+
+[HidTemperatureSensor_Security]
+HKR,,DeviceCharacteristics,0x10001,0x0100
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;UD)"
+
+[Strings]
+ProviderName="OpenDevicePartnership"
+ManufacturerName="OpenDevicePartnership"
+MediaDescription="HID temperature sensor driver installation media"
+HidTemperatureSensor.DeviceDesc="HID Temperature Sensor Driver"
